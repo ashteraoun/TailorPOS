@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TailorPOS — The Complete Tailoring ERP, POS &amp; Business Platform</title>
+<meta name="description" content="TailorPOS brings measurements, appointments, invoicing, online orders, inventory and accounting into one connected platform for tailoring businesses." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#1C2430',
+          inksoft: '#5B6472',
+          paper: '#F5EFE2',
+          paper2: '#EBE1CC',
+          brass: '#B4863F',
+          brassdark: '#8F6A30',
+          thread: '#A63D40',
+        },
+        fontFamily: {
+          display: ['"Fraunces"', 'serif'],
+          body: ['"Inter"', 'sans-serif'],
+          mono: ['"IBM Plex Mono"', 'monospace'],
+        },
+      }
+    }
+  }
+</script>
+
+<style>
+  :root{
+    --ink: #1C2430;
+    --inksoft: #5B6472;
+    --paper: #F5EFE2;
+    --paper2: #EBE1CC;
+    --brass: #B4863F;
+    --thread: #A63D40;
+  }
+  html{scroll-behavior:smooth;}
+  body{background:var(--paper); color:var(--ink);}
+
+  /* ---------- Signature tape-measure divider ---------- */
+  .ruler{
+    height:26px;
+    width:100%;
+    background-image:
+      repeating-linear-gradient(to right, var(--ink) 0 2px, transparent 2px 40px),
+      repeating-linear-gradient(to right, var(--inksoft) 0 1px, transparent 1px 8px);
+    background-size: 100% 100%, 100% 46%;
+    background-position: bottom, bottom;
+    background-repeat: repeat-x;
+    opacity:0.5;
+  }
+  .ruler-light{
+    background-image:
+      repeating-linear-gradient(to right, var(--paper) 0 2px, transparent 2px 40px),
+      repeating-linear-gradient(to right, var(--paper) 0 1px, transparent 1px 8px);
+    opacity:0.35;
+  }
+
+  /* tick chip */
+  .tick-chip{
+    position:relative;
+    padding-left:1.1rem;
+  }
+  .tick-chip::before{
+    content:"";
+    position:absolute; left:0; top:50%;
+    width:8px; height:1.5px; background:var(--brass);
+    transform:translateY(-50%);
+  }
+
+  /* stitched border effect */
+  .stitched{
+    border:1.5px dashed rgba(28,36,48,0.28);
+  }
+  .stitched-brass{
+    border:1.5px dashed rgba(180,134,63,0.55);
+  }
+
+  /* fade-up reveal */
+  .reveal{ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* number label mono */
+  .measure-label{
+    font-family:"IBM Plex Mono", monospace;
+    letter-spacing:0.08em;
+  }
+
+  ::selection{ background:var(--brass); color:var(--paper); }
+
+  /* mobile menu */
+  .menu-panel{ transform:translateY(-110%); transition:transform .35s ease; }
+  .menu-panel.open{ transform:translateY(0); }
+
+  /* accordion chevron */
+  .faq-chevron{ transition:transform .3s ease; }
+  .faq-item.open .faq-chevron{ transform:rotate(45deg); }
+  .faq-item .faq-body{ max-height:0; overflow:hidden; transition:max-height .35s ease; }
+  .faq-item.open .faq-body{ max-height:400px; }
+
+  /* workflow connector line (desktop) */
+  .flow-line{
+    background-image: repeating-linear-gradient(to right, var(--brass) 0 10px, transparent 10px 18px);
+    height:2px;
+  }
+
+  /* hero tape svg float */
+  @keyframes drift{
+    0%,100%{ transform:translateY(0) rotate(0deg); }
+    50%{ transform:translateY(-10px) rotate(1deg); }
+  }
+  .drift{ animation:drift 7s ease-in-out infinite; }
+
+  .btn-brass{
+    background:var(--brass); color:var(--paper);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.15) inset;
+  }
+  .btn-brass:hover{ background:var(--brassdark); }
+
+  .card-hover{ transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+  .card-hover:hover{ transform:translateY(-4px); border-color:var(--brass); box-shadow:0 14px 30px -18px rgba(28,36,48,0.35); }
+</style>
+</head>
+
+<body class="font-body text-ink antialiased">
+
+<!-- ================= NAV ================= -->
+<header class="fixed top-0 inset-x-0 z-50 bg-paper/90 backdrop-blur border-b border-ink/10">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-2.5">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" class="text-brass">
+        <circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/>
+        <path d="M8 7.5L19 18M8 16.5L19 6"/>
+      </svg>
+      <span class="font-display italic font-semibold text-2xl tracking-tight">TailorPOS</span>
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-9 measure-label text-[13px] uppercase tracking-wider text-inksoft">
+      <a href="#features" class="hover:text-ink transition">Features</a>
+      <a href="#workflow" class="hover:text-ink transition">Workflow</a>
+      <a href="#who" class="hover:text-ink transition">Who it's for</a>
+      <a href="#faq" class="hover:text-ink transition">FAQ</a>
+    </nav>
+
+    <div class="hidden lg:flex items-center gap-3">
+      <a href="#demo" class="px-5 py-2.5 text-sm font-semibold stitched rounded-sm hover:bg-ink hover:text-paper transition">Request a demo</a>
+      <a href="#trial" class="px-5 py-2.5 text-sm font-semibold btn-brass rounded-sm transition">Start free trial</a>
+    </div>
+
+    <button id="menuBtn" class="lg:hidden p-2" aria-label="Open menu">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <div class="ruler"></div>
+
+  <!-- mobile menu -->
+  <div id="menuPanel" class="menu-panel lg:hidden fixed top-20 inset-x-0 bg-paper border-b border-ink/10 px-6 py-6 flex flex-col gap-5 measure-label uppercase text-sm tracking-wider">
+    <a href="#features" class="menu-link">Features</a>
+    <a href="#workflow" class="menu-link">Workflow</a>
+    <a href="#who" class="menu-link">Who it's for</a>
+    <a href="#faq" class="menu-link">FAQ</a>
+    <div class="flex flex-col gap-3 pt-2">
+      <a href="#demo" class="px-5 py-3 text-center text-sm font-semibold stitched rounded-sm">Request a demo</a>
+      <a href="#trial" class="px-5 py-3 text-center text-sm font-semibold btn-brass rounded-sm">Start free trial</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="relative pt-36 pb-24 px-5 sm:px-8 overflow-hidden">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-14 items-center">
+
+    <div class="lg:col-span-7">
+      <p class="tick-chip measure-label uppercase text-xs tracking-[0.2em] text-brassdark mb-6">Tailoring ERP · POS · CRM</p>
+      <h1 class="font-display font-semibold text-[2.6rem] sm:text-6xl leading-[1.05] tracking-tight">
+        From first <span class="italic">measurement</span> to final stitch —
+        <span class="relative inline-block">
+          run the whole shop.
+        </span>
+      </h1>
+      <p class="mt-7 text-lg text-inksoft max-w-xl leading-relaxed">
+        Transform your tailoring shop into a smart, connected, and profitable business. Measurements, appointments, invoicing, online orders, inventory, and finances — brought together in one platform built for the trade.
+      </p>
+
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href="#trial" class="px-7 py-3.5 btn-brass font-semibold rounded-sm">Start free trial</a>
+        <a href="#demo" class="px-7 py-3.5 stitched font-semibold rounded-sm hover:bg-ink hover:text-paper transition">Request a demo</a>
+      </div>
+
+      <div class="mt-10 flex flex-wrap gap-x-6 gap-y-3 measure-label text-[13px] text-inksoft">
+        <span class="tick-chip">Tailoring ERP</span>
+        <span class="tick-chip">POS System</span>
+        <span class="tick-chip">CRM</span>
+        <span class="tick-chip">Online Orders</span>
+        <span class="tick-chip">Inventory</span>
+        <span class="tick-chip">Accounting</span>
+      </div>
+    </div>
+
+    <!-- signature multi-image header: fanned app screenshots -->
+    <div class="lg:col-span-5 relative h-[400px] sm:h-[460px] flex items-center justify-center">
+
+      <!-- back screenshot -->
+      <div class="drift absolute w-[78%] sm:w-[72%] rotate-[-6deg] top-2 left-1 sm:left-4 shot-frame" style="animation-delay:.2s;">
+        <div class="shot-bar"><span></span><span></span><span></span></div>
+        <img src="full.png" alt="TailorPOS dashboard overview" class="w-full h-auto block" />
+        <p class="shot-caption">Dashboard overview</p>
+      </div>
+
+      <!-- middle screenshot -->
+      <div class="drift absolute w-[62%] sm:w-[58%] rotate-[4deg] bottom-4 right-0 sm:right-2 shot-frame" style="animation-delay:1.4s;">
+        <div class="shot-bar"><span></span><span></span><span></span></div>
+        <img src="catalog.png" alt="TailorPOS product catalog panel" class="w-full h-auto block" />
+        <p class="shot-caption">Product catalog</p>
+      </div>
+
+      <!-- front screenshot -->
+      <div class="drift absolute w-[58%] sm:w-[54%] rotate-[-2deg] shot-frame z-10" style="animation-delay:2.6s;">
+        <div class="shot-bar"><span></span><span></span><span></span></div>
+        <img src="totals.png" alt="TailorPOS invoice totals panel" class="w-full h-auto block" />
+        <p class="shot-caption">Invoice &amp; totals</p>
+      </div>
+
+      <div class="absolute top-0 right-2 sm:right-6 stitched bg-paper rounded-sm px-4 py-3 shadow-sm max-w-[180px] z-20">
+        <p class="measure-label text-[11px] uppercase text-brassdark tracking-wider">Today's orders</p>
+        <p class="font-display font-semibold text-2xl mt-1">128</p>
+        <p class="text-xs text-inksoft mt-0.5">+18 since morning fitting</p>
+      </div>
+
+      <div class="absolute bottom-0 left-0 sm:-left-2 stitched bg-paper rounded-sm px-4 py-3 shadow-sm max-w-[200px] z-20">
+        <p class="measure-label text-[11px] uppercase text-brassdark tracking-wider">Next appointment</p>
+        <p class="font-semibold mt-1">Fitting — Mrs. Anwar</p>
+        <p class="text-xs text-inksoft mt-0.5">4:30 PM · Branch 2</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .shot-frame{
+    background:var(--paper);
+    border:1.5px solid rgba(28,36,48,0.35);
+    border-radius:4px;
+    box-shadow:0 20px 40px -20px rgba(28,36,48,0.4);
+    overflow:hidden;
+  }
+  .shot-bar{
+    display:flex; gap:5px; align-items:center;
+    padding:6px 8px;
+    background:var(--ink);
+  }
+  .shot-bar span{ width:6px; height:6px; border-radius:9999px; display:inline-block; }
+  .shot-bar span:nth-child(1){ background:var(--thread); }
+  .shot-bar span:nth-child(2){ background:var(--brass); }
+  .shot-bar span:nth-child(3){ background:#8FA07A; }
+  .shot-caption{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:10px; letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--inksoft);
+    padding:5px 8px 7px;
+    border-top:1px dashed rgba(28,36,48,0.2);
+  }
+</style>
+
+<div class="ruler max-w-7xl mx-auto"></div>
+
+<!-- ================= INTRO ================= -->
+<section class="py-20 px-5 sm:px-8">
+  <div class="max-w-5xl mx-auto text-center">
+    <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight">Built for modern tailoring businesses</h2>
+    <p class="mt-6 text-lg text-inksoft leading-relaxed max-w-3xl mx-auto">
+      Whether you run a boutique, custom tailoring shop, alteration centre, fashion house, or a multi-branch garment business, TailorPOS gives you everything you need to streamline operations, improve customer satisfaction, and increase profitability.
+    </p>
+    <p class="mt-4 text-lg text-inksoft leading-relaxed max-w-3xl mx-auto">
+      Our cloud-ready platform is built specifically for the tailoring trade — replacing spreadsheets, manual registers, and disconnected software with one intelligent solution.
+    </p>
+  </div>
+</section>
+
+<!-- ================= SCREENSHOTS MARQUEE ================= -->
+<section class="pt-4 pb-20 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 mb-10 text-center reveal">
+    <p class="measure-label uppercase text-xs tracking-[0.2em] text-brassdark mb-4">On the cutting table</p>
+    <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight">See TailorPOS in action</h2>
+  </div>
+
+  <div class="marquee-row mb-6">
+    <div class="marquee-track">
+      <!-- set A -->
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="full.png" alt="TailorPOS dashboard"><p class="shot-caption">Dashboard overview</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="header-row.png" alt="TailorPOS invoice header"><p class="shot-caption">Invoice header</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="catalog.png" alt="TailorPOS product catalog"><p class="shot-caption">Product catalog</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="sidebar.png" alt="TailorPOS navigation menu"><p class="shot-caption">Navigation</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="totals.png" alt="TailorPOS totals panel"><p class="shot-caption">Invoice totals</p></div>
+      <!-- set A repeated for seamless loop -->
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="full.png" alt="TailorPOS dashboard"><p class="shot-caption">Dashboard overview</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="header-row.png" alt="TailorPOS invoice header"><p class="shot-caption">Invoice header</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="catalog.png" alt="TailorPOS product catalog"><p class="shot-caption">Product catalog</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="sidebar.png" alt="TailorPOS navigation menu"><p class="shot-caption">Navigation</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="totals.png" alt="TailorPOS totals panel"><p class="shot-caption">Invoice totals</p></div>
+    </div>
+  </div>
+
+  <div class="marquee-row">
+    <div class="marquee-track marquee-reverse">
+      <!-- set B -->
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="catalog.png" alt="TailorPOS product catalog"><p class="shot-caption">Product catalog</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="totals.png" alt="TailorPOS totals panel"><p class="shot-caption">Invoice totals</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="full.png" alt="TailorPOS dashboard"><p class="shot-caption">Dashboard overview</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="sidebar.png" alt="TailorPOS navigation menu"><p class="shot-caption">Navigation</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="header-row.png" alt="TailorPOS invoice header"><p class="shot-caption">Invoice header</p></div>
+      <!-- set B repeated for seamless loop -->
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="catalog.png" alt="TailorPOS product catalog"><p class="shot-caption">Product catalog</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="totals.png" alt="TailorPOS totals panel"><p class="shot-caption">Invoice totals</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="full.png" alt="TailorPOS dashboard"><p class="shot-caption">Dashboard overview</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="sidebar.png" alt="TailorPOS navigation menu"><p class="shot-caption">Navigation</p></div>
+      <div class="mshot"><div class="shot-bar"><span></span><span></span><span></span></div><img src="header-row.png" alt="TailorPOS invoice header"><p class="shot-caption">Invoice header</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .marquee-row{ width:100%; overflow:hidden; -webkit-mask-image:linear-gradient(to right, transparent, black 6%, black 94%, transparent); mask-image:linear-gradient(to right, transparent, black 6%, black 94%, transparent); }
+  .marquee-track{
+    display:flex; gap:1.25rem; width:max-content;
+    animation:scrollLeft 42s linear infinite;
+  }
+  .marquee-reverse{ animation-name:scrollRight; animation-duration:38s; }
+  .marquee-row:hover .marquee-track{ animation-play-state:paused; }
+  @keyframes scrollLeft{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+  @keyframes scrollRight{ from{ transform:translateX(-50%);} to{ transform:translateX(0);} }
+
+  .mshot{
+    flex:0 0 auto; width:300px;
+    background:var(--paper);
+    border:1.5px solid rgba(28,36,48,0.3);
+    border-radius:4px;
+    box-shadow:0 12px 26px -18px rgba(28,36,48,0.4);
+    overflow:hidden;
+  }
+  .mshot img{ width:100%; height:170px; object-fit:cover; object-position:top; display:block; }
+</style>
+
+<!-- ================= WHY ================= -->
+<section class="py-20 px-5 sm:px-8 bg-ink text-paper">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
+    <div>
+      <p class="measure-label uppercase text-xs tracking-[0.2em] text-brass mb-4">Why TailorPOS</p>
+      <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight">More than invoices — <span class="italic">an entire workflow</span>.</h2>
+    </div>
+    <div class="space-y-5 text-paper/85 leading-relaxed text-[17px]">
+      <p>Running a tailoring business involves far more than issuing invoices. Every order calls for measurements, appointments, fabric management, production tracking, customer communication, payments, and timely delivery.</p>
+      <p>TailorPOS connects every department through one unified workflow — giving owners and managers complete visibility, while letting staff work faster with less friction.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section id="features" class="py-24 px-5 sm:px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="max-w-2xl mb-16 reveal">
+      <p class="tick-chip measure-label uppercase text-xs tracking-[0.2em] text-brassdark mb-4">What's inside</p>
+      <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight">Everything your tailoring business needs</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Sales & POS -->
+      <div class="reveal card-hover stitched rounded-sm p-7 bg-paper">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-brass mb-5"><rect x="4" y="9" width="16" height="10" rx="1.5"/><path d="M8 9V6a4 4 0 018 0v3"/><path d="M9 14h6"/></svg>
+        <h3 class="font-display font-semibold text-xl mb-2">Sales &amp; Point of Sale</h3>
+        <p class="text-inksoft text-sm mb-4 leading-relaxed">A fast, reliable, easy-to-use POS for every customer transaction.</p>
+        <ul class="text-sm text-ink/80 space-y-1.5">
+          <li class="tick-chip">Quick invoice creation</li>
+          <li class="tick-chip">Barcode &amp; QR code support</li>
+          <li class="tick-chip">Multiple payment methods</li>
+          <li class="tick-chip">Discounts &amp; promotions</li>
+          <li class="tick-chip">Digital &amp; printed receipts</li>
+          <li class="tick-chip">GST/VAT &amp; multi-currency ready</li>
+        </ul>
+      </div>
+
+      <!-- CRM -->
+      <div class="reveal card-hover stitched rounded-sm p-7 bg-paper">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-brass mb-5"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="18" cy="9" r="2.2"/><path d="M15.2 20c.3-2.6 2-4.7 4.3-5.4"/></svg>
+        <h3 class="font-display font-semibold text-xl mb-2">Customer Relationship Management</h3>
+        <p class="text-inksoft text-sm mb-4 leading-relaxed">Build stronger relationships with one centralised customer database.</p>
+        <ul class="text-sm text-ink/80 space-y-1.5">
+          <li class="tick-chip">Customer profiles &amp; history</li>
+          <li class="tick-chip">Contact management</li>
+          <li class="tick-chip">Customer notes</li>
+          <li class="tick-chip">Loyalty tracking</li>
+          <li class="tick-chip">Customer credit management</li>
+          <li class="tick-chip">Repeat customer identification</li>
+        </ul>
+      </div>
+
+      <!-- Online Orders -->
+      <div class="reveal card-hover stitched rounded-sm p-7 bg-paper">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-brass mb-5"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.3 2.4 13.7 0 16M12 4c-2.4 2.3-2.4 13.7 0 16"/></svg>
+        <h3 class="font-display font-semibold text-xl mb-2">Online Orders</h3>
+        <p class="text-inksoft text-sm mb-4 leading-relaxed">Receive and manage orders from your website and mobile app.</p>
+        <ul class="text-sm text-ink/80 space-y-1.5">
+          <li class="tick-chip">Live order dashboard</li>
+          <li class="tick-chip">Payment verification</li>
+          <li class="tick-chip">Order &amp; delivery tracking</li>
+          <li class="tick-chip">Customer notifications</li>
+          <li class="tick-chip">Order status updates &amp; search</li>
+        </ul>
+      </div>
+
+      <!-- Appointments -->
+      <div class="reveal card-hover stitched rounded-sm p-7 bg-paper">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-brass mb-5"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9.5h16M8 3v4M16 3v4"/><circle cx="9" cy="14.2" r="1"/><circle cx="15" cy="14.2" r="1"/></svg>
+        <h3 class="font-display font-semibold text-xl mb-2">Appointment Management</h3>
+        <p class="text-inksoft text-sm mb-4 leading-relaxed">Never miss another measurement, fitting, or delivery.</p>
+        <ul class="text-sm text-ink/80 space-y-1.5">
+          <li class="tick-chip">Measurements &amp; trial sessions</li>
+          <li class="tick-chip">Alterations &amp; consultations</li>
+          <li class="tick-chip">Final deliveries</li>
+          <li class="tick-chip">Automatic reminders</li>
+        </ul>
+      </div>
+
+      <!-- Inventory -->
+      <div class="reveal card-hover stitched rounded-sm p-7 bg-paper">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-brass mb-5"><path d="M12 3l7.5 4.2v9.6L12 21l-7.5-4.2V7.2L12 3z"/><path d="M4.5 7.2L12 11.4l7.5-4.2M12 11.4V21"/></svg>
+        <h3 class="font-display font-semibold text-xl mb-2">Inventory Management</h3>
+        <p class="text-inksoft text-sm mb-4 leading-relaxed">Track every garment and material with confidence, in real time.</p>
+        <ul class="text-sm text-ink/80 space-y-1.5">
+          <li class="tick-chip">Garments, fabrics &amp; accessories</li>
+          <li class="tick-chip">Threads, buttons, zippers, linings</li>
+          <li class="tick-chip">Stock levels &amp; purchase orders</li>
+          <li class="tick-chip">Supplier records</li>
+        </ul>
+      </div>
+
+      <!-- Financial -->
+      <div class="reveal card-hover stitched rounded-sm p-7 bg-paper">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-brass mb-5"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.1"/></svg>
+        <h3 class="font-display font-semibold text-xl mb-2">Financial Management</h3>
+        <p class="text-inksoft text-sm mb-4 leading-relaxed">Keep complete control over your business finances.</p>
+        <ul class="text-sm text-ink/80 space-y-1.5">
+          <li class="tick-chip">Receipts &amp; ledger</li>
+          <li class="tick-chip">Expense &amp; purchase tracking</li>
+          <li class="tick-chip">Daily sales reports</li>
+          <li class="tick-chip">Cash flow monitoring</li>
+        </ul>
+      </div>
+
+      <!-- Employee -->
+      <div class="reveal card-hover stitched rounded-sm p-7 bg-paper sm:col-span-2 lg:col-span-1">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-brass mb-5"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="10" r="2.3"/><path d="M9 16h6"/></svg>
+        <h3 class="font-display font-semibold text-xl mb-2">Employee Management</h3>
+        <p class="text-inksoft text-sm mb-4 leading-relaxed">Manage your whole workforce from one place.</p>
+        <ul class="text-sm text-ink/80 space-y-1.5">
+          <li class="tick-chip">Employee records &amp; user roles</li>
+          <li class="tick-chip">Access permissions</li>
+          <li class="tick-chip">Branch assignments</li>
+          <li class="tick-chip">Activity logs</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKFLOW (signature section) ================= -->
+<section id="workflow" class="py-24 px-5 sm:px-8 bg-paper2">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+      <p class="measure-label uppercase text-xs tracking-[0.2em] text-brassdark mb-4">One platform, measured end to end</p>
+      <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight">Complete business control</h2>
+      <p class="mt-5 text-inksoft leading-relaxed">TailorPOS integrates every operation into a single, connected workflow — reducing manual work, eliminating duplicate data entry, and improving efficiency at each stage.</p>
+    </div>
+
+    <!-- tape measure workflow strip -->
+    <div class="reveal">
+      <div class="hidden md:flex items-end">
+        <!-- 8 stages -->
+        <div class="flex-1 flex items-end">
+          <div class="flow-stage"><span class="measure-label text-[11px] text-brassdark">00 cm</span><div class="flow-dot"></div><p class="flow-title">Customer</p></div>
+        </div>
+        <div class="flow-line flex-1 mb-[7px]"></div>
+        <div class="flex-1 flex items-end justify-center">
+          <div class="flow-stage"><span class="measure-label text-[11px] text-brassdark">05 cm</span><div class="flow-dot"></div><p class="flow-title">Appointment</p></div>
+        </div>
+        <div class="flow-line flex-1 mb-[7px]"></div>
+        <div class="flex-1 flex items-end justify-center">
+          <div class="flow-stage"><span class="measure-label text-[11px] text-brassdark">10 cm</span><div class="flow-dot"></div><p class="flow-title">Measurements</p></div>
+        </div>
+        <div class="flow-line flex-1 mb-[7px]"></div>
+        <div class="flex-1 flex items-end justify-center">
+          <div class="flow-stage"><span class="measure-label text-[11px] text-brassdark">15 cm</span><div class="flow-dot"></div><p class="flow-title">Invoice</p></div>
+        </div>
+      </div>
+      <div class="hidden md:flex items-end mt-8">
+        <div class="flex-1 flex items-end">
+          <div class="flow-stage"><span class="measure-label text-[11px] text-brassdark">20 cm</span><div class="flow-dot"></div><p class="flow-title">Production</p></div>
+        </div>
+        <div class="flow-line flex-1 mb-[7px]"></div>
+        <div class="flex-1 flex items-end justify-center">
+          <div class="flow-stage"><span class="measure-label text-[11px] text-brassdark">25 cm</span><div class="flow-dot"></div><p class="flow-title">Payment</p></div>
+        </div>
+        <div class="flow-line flex-1 mb-[7px]"></div>
+        <div class="flex-1 flex items-end justify-center">
+          <div class="flow-stage"><span class="measure-label text-[11px] text-brassdark">30 cm</span><div class="flow-dot"></div><p class="flow-title">Delivery</p></div>
+        </div>
+        <div class="flow-line flex-1 mb-[7px]"></div>
+        <div class="flex-1 flex items-end justify-center">
+          <div class="flow-stage"><span class="measure-label text-[11px] text-brassdark">35 cm</span><div class="flow-dot"></div><p class="flow-title text-brassdark">Satisfaction</p></div>
+        </div>
+      </div>
+
+      <!-- mobile vertical version -->
+      <div class="md:hidden relative pl-8">
+        <div class="absolute left-[7px] top-2 bottom-2 w-[2px]" style="background-image:repeating-linear-gradient(to bottom, var(--brass) 0 8px, transparent 8px 14px);"></div>
+        <div class="space-y-7">
+          <div class="relative"><div class="flow-dot-m"></div><span class="measure-label text-[11px] text-brassdark">00 cm</span><p class="font-semibold">Customer</p></div>
+          <div class="relative"><div class="flow-dot-m"></div><span class="measure-label text-[11px] text-brassdark">05 cm</span><p class="font-semibold">Appointment</p></div>
+          <div class="relative"><div class="flow-dot-m"></div><span class="measure-label text-[11px] text-brassdark">10 cm</span><p class="font-semibold">Measurements</p></div>
+          <div class="relative"><div class="flow-dot-m"></div><span class="measure-label text-[11px] text-brassdark">15 cm</span><p class="font-semibold">Invoice</p></div>
+          <div class="relative"><div class="flow-dot-m"></div><span class="measure-label text-[11px] text-brassdark">20 cm</span><p class="font-semibold">Production</p></div>
+          <div class="relative"><div class="flow-dot-m"></div><span class="measure-label text-[11px] text-brassdark">25 cm</span><p class="font-semibold">Payment</p></div>
+          <div class="relative"><div class="flow-dot-m"></div><span class="measure-label text-[11px] text-brassdark">30 cm</span><p class="font-semibold">Delivery</p></div>
+          <div class="relative"><div class="flow-dot-m"></div><span class="measure-label text-[11px] text-brassdark">35 cm</span><p class="font-semibold text-brassdark">Customer Satisfaction</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .flow-stage{ display:flex; flex-direction:column; align-items:center; gap:.6rem; padding-bottom:.35rem; }
+  .flow-dot{ width:11px; height:11px; border-radius:9999px; background:var(--ink); border:2px solid var(--paper2); }
+  .flow-title{ font-weight:600; font-size:.92rem; white-space:nowrap; }
+  .flow-dot-m{ position:absolute; left:-32px; top:6px; width:11px; height:11px; border-radius:9999px; background:var(--ink); border:2px solid var(--paper); }
+</style>
+
+<!-- ================= WHO IT'S FOR ================= -->
+<section id="who" class="py-24 px-5 sm:px-8">
+  <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-16">
+    <div class="reveal">
+      <p class="measure-label uppercase text-xs tracking-[0.2em] text-brassdark mb-4">Designed for every tailoring business</p>
+      <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight mb-6">Perfect for</h2>
+      <p class="text-inksoft leading-relaxed mb-8 max-w-md">TailorPOS supports businesses of every size — from a single alteration counter to a multi-branch garment operation.</p>
+      <div class="flex flex-wrap gap-2.5">
+        <span class="chip">Tailoring Shops</span>
+        <span class="chip">Fashion Boutiques</span>
+        <span class="chip">Custom Suit Makers</span>
+        <span class="chip">Ladies' Boutiques</span>
+        <span class="chip">Alteration Centers</span>
+        <span class="chip">Uniform Manufacturers</span>
+        <span class="chip">Garment Workshops</span>
+        <span class="chip">Fashion Designers</span>
+        <span class="chip">Textile Retailers</span>
+        <span class="chip">Multi-Branch Chains</span>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <p class="measure-label uppercase text-xs tracking-[0.2em] text-brassdark mb-4">Powerful features, by department</p>
+      <div class="grid sm:grid-cols-2 gap-8 mt-6">
+        <div>
+          <h3 class="font-display font-semibold text-lg mb-3">Business Management</h3>
+          <ul class="text-sm text-ink/80 space-y-1.5">
+            <li class="tick-chip">Customer &amp; product management</li>
+            <li class="tick-chip">Purchase &amp; expense management</li>
+            <li class="tick-chip">Financial ledger</li>
+            <li class="tick-chip">Reports &amp; dashboard</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-display font-semibold text-lg mb-3">Sales Management</h3>
+          <ul class="text-sm text-ink/80 space-y-1.5">
+            <li class="tick-chip">POS billing</li>
+            <li class="tick-chip">Sales history &amp; returns</li>
+            <li class="tick-chip">Receipts &amp; discounts</li>
+            <li class="tick-chip">Taxes</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-display font-semibold text-lg mb-3">Online Business</h3>
+          <ul class="text-sm text-ink/80 space-y-1.5">
+            <li class="tick-chip">Online customers</li>
+            <li class="tick-chip">Website orders</li>
+            <li class="tick-chip">Appointment booking</li>
+            <li class="tick-chip">Customer messages &amp; pages</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-display font-semibold text-lg mb-3">Administration</h3>
+          <ul class="text-sm text-ink/80 space-y-1.5">
+            <li class="tick-chip">Employee &amp; branch management</li>
+            <li class="tick-chip">User permissions</li>
+            <li class="tick-chip">Secure login</li>
+            <li class="tick-chip">Activity tracking</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .chip{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:.78rem; letter-spacing:.03em;
+    padding:.5rem .9rem;
+    border:1.5px dashed rgba(28,36,48,0.3);
+    border-radius:2px;
+    color:var(--ink);
+    background:var(--paper);
+  }
+</style>
+
+<!-- ================= WHY CHOOSE ================= -->
+<section class="py-24 px-5 sm:px-8 bg-ink text-paper">
+  <div class="max-w-6xl mx-auto">
+    <div class="max-w-2xl mb-14 reveal">
+      <p class="measure-label uppercase text-xs tracking-[0.2em] text-brass mb-4">Why businesses choose TailorPOS</p>
+      <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight">Cut once, cut right</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
+      <div class="reveal">
+        <p class="measure-label text-brass text-sm mb-2">01</p>
+        <h3 class="font-display font-semibold text-xl mb-2">Industry specific</h3>
+        <p class="text-paper/75 text-sm leading-relaxed">Built specifically for tailoring businesses — not adapted from generic retail software.</p>
+      </div>
+      <div class="reveal">
+        <p class="measure-label text-brass text-sm mb-2">02</p>
+        <h3 class="font-display font-semibold text-xl mb-2">Easy to use</h3>
+        <p class="text-paper/75 text-sm leading-relaxed">A clean, intuitive interface reduces staff training time and increases productivity.</p>
+      </div>
+      <div class="reveal">
+        <p class="measure-label text-brass text-sm mb-2">03</p>
+        <h3 class="font-display font-semibold text-xl mb-2">Cloud ready</h3>
+        <p class="text-paper/75 text-sm leading-relaxed">Access your business securely from anywhere, on any device.</p>
+      </div>
+      <div class="reveal">
+        <p class="measure-label text-brass text-sm mb-2">04</p>
+        <h3 class="font-display font-semibold text-xl mb-2">Secure</h3>
+        <p class="text-paper/75 text-sm leading-relaxed">Enterprise-grade authentication and role-based access protect your business data.</p>
+      </div>
+      <div class="reveal">
+        <p class="measure-label text-brass text-sm mb-2">05</p>
+        <h3 class="font-display font-semibold text-xl mb-2">Scalable</h3>
+        <p class="text-paper/75 text-sm leading-relaxed">One shop or multiple branches — TailorPOS grows with your business.</p>
+      </div>
+      <div class="reveal">
+        <p class="measure-label text-brass text-sm mb-2">06</p>
+        <h3 class="font-display font-semibold text-xl mb-2">Reliable</h3>
+        <p class="text-paper/75 text-sm leading-relaxed">Built for daily operations, with speed, stability, and accuracy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BENEFITS ================= -->
+<section class="py-24 px-5 sm:px-8">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+      <p class="measure-label uppercase text-xs tracking-[0.2em] text-brassdark mb-4">Benefits</p>
+      <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight">What businesses can expect</h2>
+    </div>
+    <div class="reveal grid sm:grid-cols-2 gap-x-12 gap-y-4 max-w-3xl mx-auto">
+      <p class="tick-chip">Reduce paperwork</p>
+      <p class="tick-chip">Improve customer satisfaction</p>
+      <p class="tick-chip">Increase operational efficiency</p>
+      <p class="tick-chip">Speed up billing</p>
+      <p class="tick-chip">Organize customer records</p>
+      <p class="tick-chip">Monitor business performance</p>
+      <p class="tick-chip">Improve inventory control</p>
+      <p class="tick-chip">Simplify financial management</p>
+      <p class="tick-chip">Reduce human errors</p>
+      <p class="tick-chip">Make better decisions with real-time data</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq" class="py-24 px-5 sm:px-8 bg-paper2">
+  <div class="max-w-3xl mx-auto">
+    <div class="mb-14 reveal">
+      <p class="measure-label uppercase text-xs tracking-[0.2em] text-brassdark mb-4">FAQ</p>
+      <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight">Frequently asked questions</h2>
+    </div>
+
+    <div class="space-y-3 reveal">
+      <div class="faq-item stitched rounded-sm bg-paper">
+        <button class="faq-trigger w-full flex items-center justify-between gap-4 px-6 py-5 text-left">
+          <span class="font-semibold">Is TailorPOS suitable for small tailoring shops?</span>
+          <svg class="faq-chevron shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="faq-body px-6"><p class="pb-5 text-inksoft leading-relaxed">Yes. TailorPOS is designed for businesses of all sizes, from independent tailoring shops to enterprise-level garment manufacturers.</p></div>
+      </div>
+
+      <div class="faq-item stitched rounded-sm bg-paper">
+        <button class="faq-trigger w-full flex items-center justify-between gap-4 px-6 py-5 text-left">
+          <span class="font-semibold">Can I manage online orders?</span>
+          <svg class="faq-chevron shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="faq-body px-6"><p class="pb-5 text-inksoft leading-relaxed">Yes. TailorPOS includes a dedicated Online Orders module for tracking and processing customer orders placed through your website or mobile application.</p></div>
+      </div>
+
+      <div class="faq-item stitched rounded-sm bg-paper">
+        <button class="faq-trigger w-full flex items-center justify-between gap-4 px-6 py-5 text-left">
+          <span class="font-semibold">Does TailorPOS support appointments?</span>
+          <svg class="faq-chevron shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="faq-body px-6"><p class="pb-5 text-inksoft leading-relaxed">Yes. The system lets you schedule customer appointments for measurements, fittings, consultations, and deliveries.</p></div>
+      </div>
+
+      <div class="faq-item stitched rounded-sm bg-paper">
+        <button class="faq-trigger w-full flex items-center justify-between gap-4 px-6 py-5 text-left">
+          <span class="font-semibold">Can multiple employees use the system?</span>
+          <svg class="faq-chevron shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="faq-body px-6"><p class="pb-5 text-inksoft leading-relaxed">Yes. TailorPOS supports role-based user accounts, enabling cashiers, managers, accountants, and administrators to work securely within the same platform.</p></div>
+      </div>
+
+      <div class="faq-item stitched rounded-sm bg-paper">
+        <button class="faq-trigger w-full flex items-center justify-between gap-4 px-6 py-5 text-left">
+          <span class="font-semibold">Can I manage multiple branches?</span>
+          <svg class="faq-chevron shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="faq-body px-6"><p class="pb-5 text-inksoft leading-relaxed">Yes. The platform supports multi-branch operations, with centralised monitoring and management across every location.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section id="demo" class="py-24 px-5 sm:px-8">
+  <div class="max-w-4xl mx-auto text-center stitched-brass rounded-sm px-8 py-16 bg-paper2 reveal">
+    <p class="measure-label uppercase text-xs tracking-[0.2em] text-brassdark mb-4">Ready when you are</p>
+    <h2 class="font-display font-semibold text-3xl sm:text-4xl leading-tight">Fit your business into one platform.</h2>
+    <p class="mt-5 text-inksoft max-w-xl mx-auto leading-relaxed">See how TailorPOS handles measurements, orders, and payments end to end — book a walkthrough or start today, free.</p>
+    <div class="mt-9 flex flex-wrap justify-center gap-3">
+      <a href="#top" class="px-7 py-3.5 btn-brass font-semibold rounded-sm">Start free trial</a>
+      <a href="#" class="px-7 py-3.5 stitched font-semibold rounded-sm hover:bg-ink hover:text-paper transition">Request a demo</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-ink text-paper/80 pt-16 pb-10 px-5 sm:px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-10 pb-12">
+      <div class="lg:col-span-2">
+        <div class="flex items-center gap-2.5 mb-4">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" class="text-brass"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><path d="M8 7.5L19 18M8 16.5L19 6"/></svg>
+          <span class="font-display italic font-semibold text-xl text-paper">TailorPOS</span>
+        </div>
+        <p class="text-sm text-paper/60 max-w-xs leading-relaxed">The complete tailoring ERP, POS, and business management platform — from measurement to delivery.</p>
+      </div>
+      <div>
+        <p class="measure-label text-xs uppercase tracking-wider text-brass mb-4">Platform</p>
+        <ul class="space-y-2.5 text-sm text-paper/65">
+          <li><a href="#features" class="hover:text-paper transition">Features</a></li>
+          <li><a href="#workflow" class="hover:text-paper transition">Workflow</a></li>
+          <li><a href="#who" class="hover:text-paper transition">Who it's for</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="measure-label text-xs uppercase tracking-wider text-brass mb-4">Modules</p>
+        <ul class="space-y-2.5 text-sm text-paper/65">
+          <li>Point of Sale</li>
+          <li>CRM</li>
+          <li>Inventory</li>
+          <li>Accounting</li>
+        </ul>
+      </div>
+      <div>
+        <p class="measure-label text-xs uppercase tracking-wider text-brass mb-4">Get started</p>
+        <ul class="space-y-2.5 text-sm text-paper/65">
+          <li><a href="#trial" class="hover:text-paper transition">Start free trial</a></li>
+          <li><a href="#demo" class="hover:text-paper transition">Request a demo</a></li>
+          <li><a href="#faq" class="hover:text-paper transition">FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ruler ruler-light"></div>
+    <div class="pt-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-paper/50 measure-label">
+      <p>© 2026 TailorPOS. All rights reserved.</p>
+      <p>Measured twice. Delivered once.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // mobile menu
+  const menuBtn = document.getElementById('menuBtn');
+  const menuPanel = document.getElementById('menuPanel');
+  menuBtn.addEventListener('click', () => menuPanel.classList.toggle('open'));
+  document.querySelectorAll('.menu-link').forEach(l => l.addEventListener('click', () => menuPanel.classList.remove('open')));
+
+  // faq accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-trigger').addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  // scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
